@@ -2,6 +2,8 @@
 
 CuteScope is a Linux desktop microscope viewer and real-time image-processing application built with **Qt 6**, **Video4Linux2 (V4L2)**, **libudev**, **FFmpeg** (`libavcodec` / `libswscale`), and **`libgmic`**.
 
+![Screenshot of CuteScope in operation](docs/screenshot.png "CuteScope")
+
 ## Features
 
 - **Camera Discovery & USB Hot-Plugging**: Enumerates all V4L2 video capture devices via `libudev` (filtering out metadata-only `/dev/video*` nodes) and automatically updates camera lists on USB plug/unplug events.
