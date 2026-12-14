@@ -6,26 +6,1281 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1280</width>
-    <height>820</height>
+    <width>1333</width>
+    <height>907</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>CuteScope Microscope</string>
   </property>
-  <widget class="QWidget" name="centralwidget"/>
+  <widget class="MicroscopeView" name="microscopeView"/>
   <widget class="QMenuBar" name="menubar">
-   <property name="geometry">
-    <rect>
-     <x>0</x>
-     <y>0</y>
-     <width>1280</width>
-     <height>24</height>
-    </rect>
-   </property>
+   <widget class="QMenu" name="menuFile">
+    <property name="title">
+     <string>&amp;File</string>
+    </property>
+    <widget class="QMenu" name="menuOpenCamera">
+     <property name="title">
+      <string>&amp;Open Camera</string>
+     </property>
+    </widget>
+    <addaction name="menuOpenCamera"/>
+    <addaction name="actionDisconnectCamera"/>
+    <addaction name="separator"/>
+    <addaction name="actionSaveSnapshot"/>
+    <addaction name="separator"/>
+    <addaction name="actionExit"/>
+   </widget>
+   <widget class="QMenu" name="menuCamera">
+    <property name="title">
+     <string>&amp;Camera</string>
+    </property>
+    <addaction name="actionOutputFormats"/>
+    <addaction name="actionLockAllAuto"/>
+    <addaction name="actionLockExposureGain"/>
+    <addaction name="actionRefreshCameras"/>
+   </widget>
+   <widget class="QMenu" name="menuFilters">
+    <property name="title">
+     <string>Fi&amp;lters</string>
+    </property>
+    <addaction name="actionAddStabilizationPoint"/>
+    <addaction name="actionRemoveLastStabilizationPoint"/>
+    <addaction name="actionUnlockAllStabilization"/>
+    <addaction name="separator"/>
+   </widget>
+   <widget class="QMenu" name="menuWindow">
+    <property name="title">
+     <string>&amp;Window</string>
+    </property>
+    <addaction name="actionGrid"/>
+    <addaction name="actionAutoResizeNative"/>
+    <addaction name="actionResizeNative"/>
+    <addaction name="separator"/>
+    <addaction name="actionFullScreen"/>
+    <addaction name="actionShowControlsPanel"/>
+    <addaction name="separator"/>
+    <addaction name="actionRestoreDefaults"/>
+   </widget>
+   <addaction name="menuFile"/>
+   <addaction name="menuCamera"/>
+   <addaction name="menuFilters"/>
+   <addaction name="menuWindow"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
+  <widget class="QDockWidget" name="controlsDock">
+   <property name="minimumSize">
+    <size>
+     <width>330</width>
+     <height>0</height>
+    </size>
+   </property>
+   <property name="features">
+    <set>QDockWidget::DockWidgetFeature::DockWidgetClosable|QDockWidget::DockWidgetFeature::DockWidgetMovable</set>
+   </property>
+   <property name="allowedAreas">
+    <set>Qt::DockWidgetArea::LeftDockWidgetArea|Qt::DockWidgetArea::RightDockWidgetArea</set>
+   </property>
+   <property name="windowTitle">
+    <string>Microscope Controls</string>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>2</number>
+   </attribute>
+   <widget class="QWidget" name="controlsDockContents">
+    <layout class="QVBoxLayout" name="controlsDockLayout">
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <item>
+      <widget class="QTabWidget" name="tabWidget">
+       <property name="currentIndex">
+        <number>0</number>
+       </property>
+       <widget class="QWidget" name="viewTab">
+        <attribute name="title">
+         <string>View &amp;&amp; Camera</string>
+        </attribute>
+        <layout class="QVBoxLayout" name="viewTabOuterLayout">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QScrollArea" name="viewScroll">
+           <property name="frameShape">
+            <enum>QFrame::Shape::NoFrame</enum>
+           </property>
+           <property name="widgetResizable">
+            <bool>true</bool>
+           </property>
+           <widget class="QWidget" name="viewTabContents">
+            <layout class="QVBoxLayout" name="viewTabLayout">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <item>
+              <widget class="QGroupBox" name="camGroup">
+               <property name="title">
+                <string>Camera Source &amp; Format</string>
+               </property>
+               <layout class="QFormLayout" name="camForm">
+                <item row="0" column="0">
+                 <widget class="QLabel" name="camLabel">
+                  <property name="text">
+                   <string>Camera:</string>
+                  </property>
+                 </widget>
+                </item>
+                <item row="0" column="1">
+                 <layout class="QHBoxLayout" name="camRow" stretch="1,0">
+                  <item>
+                   <widget class="QComboBox" name="cameraCombo">
+                    <property name="sizeAdjustPolicy">
+                     <enum>QComboBox::SizeAdjustPolicy::AdjustToMinimumContentsLengthWithIcon</enum>
+                    </property>
+                    <property name="minimumContentsLength">
+                     <number>16</number>
+                    </property>
+                    <property name="placeholderText">
+                     <string>Select a camera</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="refreshCamerasBtn">
+                    <property name="text">
+                     <string>Refresh</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item row="1" column="0">
+                 <widget class="QLabel" name="formatLabel">
+                  <property name="text">
+                   <string>Format:</string>
+                  </property>
+                 </widget>
+                </item>
+                <item row="1" column="1">
+                 <widget class="QComboBox" name="formatCombo"/>
+                </item>
+                <item row="2" column="0">
+                 <widget class="QLabel" name="resolutionLabel">
+                  <property name="text">
+                   <string>Resolution:</string>
+                  </property>
+                 </widget>
+                </item>
+                <item row="2" column="1">
+                 <widget class="QComboBox" name="resolutionCombo"/>
+                </item>
+                <item row="3" column="0" colspan="2">
+                 <layout class="QHBoxLayout" name="camBtnsRow">
+                  <item>
+                   <widget class="QPushButton" name="nativeResizeBtn">
+                    <property name="text">
+                     <string>Native 1:1</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="allFormatsBtn">
+                    <property name="text">
+                     <string>All Formats...</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="freezeBtn">
+                    <property name="text">
+                     <string>Freeze</string>
+                    </property>
+                    <property name="checkable">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QGroupBox" name="zoomGroup">
+               <property name="title">
+                <string>Digital Zoom &amp; Pan</string>
+               </property>
+               <layout class="QVBoxLayout" name="zoomLayout">
+                <item>
+                 <layout class="QHBoxLayout" name="zoomRow" stretch="1,0">
+                  <item>
+                   <widget class="QSlider" name="zoomSlider">
+                    <property name="minimum">
+                     <number>100</number>
+                    </property>
+                    <property name="maximum">
+                     <number>2000</number>
+                    </property>
+                    <property name="value">
+                     <number>100</number>
+                    </property>
+                    <property name="orientation">
+                     <enum>Qt::Orientation::Horizontal</enum>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QDoubleSpinBox" name="zoomSpin">
+                    <property name="suffix">
+                     <string>×</string>
+                    </property>
+                    <property name="decimals">
+                     <number>2</number>
+                    </property>
+                    <property name="minimum">
+                     <double>1.000000000000000</double>
+                    </property>
+                    <property name="maximum">
+                     <double>20.000000000000000</double>
+                    </property>
+                    <property name="singleStep">
+                     <double>0.250000000000000</double>
+                    </property>
+                    <property name="value">
+                     <double>1.000000000000000</double>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <widget class="QLabel" name="zoomHint">
+                  <property name="styleSheet">
+                   <string notr="true">color: gray; font-size: 11px;</string>
+                  </property>
+                  <property name="text">
+                   <string>Wheel: pointer zoom  |  ↑/↓: center zoom
+WASD / Drag: pan  |  Double-click: fullscreen</string>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="resetViewBtn">
+                  <property name="text">
+                   <string>Reset Zoom, Pan, Rotation &amp; Flip</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QGroupBox" name="rotGroup">
+               <property name="title">
+                <string>Rotation &amp; Flip</string>
+               </property>
+               <layout class="QVBoxLayout" name="rotLayout">
+                <item>
+                 <layout class="QHBoxLayout" name="rotTop" stretch="0,1">
+                  <item>
+                   <widget class="QDial" name="rotationDial">
+                    <property name="maximum">
+                     <number>359</number>
+                    </property>
+                    <property name="wrapping">
+                     <bool>true</bool>
+                    </property>
+                    <property name="notchesVisible">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <layout class="QVBoxLayout" name="rotRight">
+                    <item>
+                     <widget class="QDoubleSpinBox" name="rotationSpin">
+                      <property name="wrapping">
+                       <bool>true</bool>
+                      </property>
+                      <property name="suffix">
+                       <string>°</string>
+                      </property>
+                      <property name="decimals">
+                       <number>1</number>
+                      </property>
+                      <property name="maximum">
+                       <double>359.899999999999977</double>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="rotQuickRow">
+                      <item>
+                       <widget class="QToolButton" name="rotM90Btn">
+                        <property name="minimumSize">
+                         <size>
+                          <width>60</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>-90°</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QToolButton" name="rotP90Btn">
+                        <property name="minimumSize">
+                         <size>
+                          <width>60</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>+90°</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QToolButton" name="rot180Btn">
+                        <property name="minimumSize">
+                         <size>
+                          <width>60</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>180°</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QToolButton" name="rot0Btn">
+                        <property name="minimumSize">
+                         <size>
+                          <width>60</width>
+                          <height>0</height>
+                         </size>
+                        </property>
+                        <property name="text">
+                         <string>0°</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="flipRow">
+                      <item>
+                       <widget class="QCheckBox" name="flipHCheck">
+                        <property name="text">
+                         <string>Flip Horizontal</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QCheckBox" name="flipVCheck">
+                        <property name="text">
+                         <string>Flip Vertical</string>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                   </layout>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QGroupBox" name="gridGroup">
+               <property name="title">
+                <string>On-Screen Grid</string>
+               </property>
+               <layout class="QFormLayout" name="gridForm">
+                <item row="0" column="0" colspan="2">
+                 <layout class="QHBoxLayout" name="gridChecks">
+                  <item>
+                   <widget class="QCheckBox" name="gridCheck">
+                    <property name="text">
+                     <string>Show Grid (G)</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="gridCrosshairCheck">
+                    <property name="text">
+                     <string>Crosshair</string>
+                    </property>
+                    <property name="checked">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item row="1" column="0">
+                 <widget class="QLabel" name="gridModeLabel">
+                  <property name="text">
+                   <string>Mode:</string>
+                  </property>
+                 </widget>
+                </item>
+                <item row="1" column="1">
+                 <widget class="QComboBox" name="gridModeCombo">
+                  <item>
+                   <property name="text">
+                    <string>Screen Reticle</string>
+                   </property>
+                  </item>
+                  <item>
+                   <property name="text">
+                    <string>Image Pixel Grid</string>
+                   </property>
+                  </item>
+                 </widget>
+                </item>
+                <item row="2" column="0">
+                 <widget class="QLabel" name="gridSpacingLabel">
+                  <property name="text">
+                   <string>Spacing:</string>
+                  </property>
+                 </widget>
+                </item>
+                <item row="2" column="1">
+                 <widget class="QSpinBox" name="gridSpacingSpin">
+                  <property name="suffix">
+                   <string> px</string>
+                  </property>
+                  <property name="minimum">
+                   <number>8</number>
+                  </property>
+                  <property name="maximum">
+                   <number>512</number>
+                  </property>
+                  <property name="singleStep">
+                   <number>8</number>
+                  </property>
+                  <property name="value">
+                   <number>64</number>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QGroupBox" name="stabGroup">
+               <property name="title">
+                <string>Image Stabilization (Digital Zoom)</string>
+               </property>
+               <layout class="QVBoxLayout" name="stabLayout">
+                <item>
+                 <layout class="QHBoxLayout" name="stabBtnRow" stretch="1,0,0">
+                  <item>
+                   <widget class="QPushButton" name="pickStabBtn">
+                    <property name="text">
+                     <string>Add Feature Point</string>
+                    </property>
+                    <property name="checkable">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="removeStabPointBtn">
+                    <property name="text">
+                     <string>Remove Last</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="unlockStabBtn">
+                    <property name="text">
+                     <string>Unlock All</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <layout class="QHBoxLayout" name="stabChecksRow">
+                  <item>
+                   <widget class="QCheckBox" name="showStabMarkerCheck">
+                    <property name="text">
+                     <string>Show Markers</string>
+                    </property>
+                    <property name="checked">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="stabRotationCheck">
+                    <property name="text">
+                     <string>Stabilize Rotation</string>
+                    </property>
+                    <property name="checked">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <widget class="QLabel" name="stabStatusLabel">
+                  <property name="styleSheet">
+                   <string notr="true">color: gray; font-size: 11px;</string>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <spacer name="viewTabSpacer">
+               <property name="orientation">
+                <enum>Qt::Orientation::Vertical</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>40</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </widget>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+       <widget class="QWidget" name="adjustTab">
+        <attribute name="title">
+         <string>Adjust &amp;&amp; Filters</string>
+        </attribute>
+        <layout class="QVBoxLayout" name="adjustTabOuterLayout">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QScrollArea" name="adjustScroll">
+           <property name="frameShape">
+            <enum>QFrame::Shape::NoFrame</enum>
+           </property>
+           <property name="widgetResizable">
+            <bool>true</bool>
+           </property>
+           <widget class="QWidget" name="adjustTabContents">
+            <layout class="QVBoxLayout" name="adjustTabLayout">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <item>
+              <widget class="QGroupBox" name="darkGroup">
+               <property name="title">
+                <string>Dark Correction</string>
+               </property>
+               <layout class="QVBoxLayout" name="darkLayout">
+                <item>
+                 <widget class="QLabel" name="darkExpGainLabel">
+                  <property name="styleSheet">
+                   <string notr="true">font-size: 11px;</string>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <layout class="QHBoxLayout" name="darkRow1" stretch="1,0">
+                  <item>
+                   <widget class="QPushButton" name="lockExpGainBtn">
+                    <property name="text">
+                     <string>Lock Exposure &amp;&amp; Gain</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QSpinBox" name="darkFrameCountSpin">
+                    <property name="suffix">
+                     <string> frames</string>
+                    </property>
+                    <property name="minimum">
+                     <number>4</number>
+                    </property>
+                    <property name="maximum">
+                     <number>200</number>
+                    </property>
+                    <property name="value">
+                     <number>30</number>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <layout class="QHBoxLayout" name="darkRow2" stretch="1,0,0">
+                  <item>
+                   <widget class="QPushButton" name="captureDarkBtn">
+                    <property name="text">
+                     <string>Capture Dark Frame</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="cancelDarkBtn">
+                    <property name="text">
+                     <string>Cancel</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QPushButton" name="clearDarkBtn">
+                    <property name="text">
+                     <string>Clear</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <widget class="QProgressBar" name="darkProgressBar">
+                  <property name="minimum">
+                   <number>0</number>
+                  </property>
+                  <property name="maximum">
+                   <number>30</number>
+                  </property>
+                  <property name="value">
+                   <number>0</number>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QCheckBox" name="enableDarkCheck">
+                  <property name="text">
+                   <string>Enable Dark Correction</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="darkStatusLabel">
+                  <property name="styleSheet">
+                   <string notr="true">color: gray; font-size: 11px;</string>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QGroupBox" name="colorGroup">
+               <property name="title">
+                <string>Digital Color Adjustments</string>
+               </property>
+               <layout class="QFormLayout" name="colorForm">
+                <item row="0" column="0">
+                 <widget class="QLabel" name="brightnessLabel">
+                  <property name="text">
+                   <string>Brightness:</string>
+                  </property>
+                 </widget>
+                </item>
+                <item row="0" column="1">
+                 <layout class="QHBoxLayout" name="brightnessRow" stretch="1,0">
+                  <item>
+                   <widget class="QSlider" name="brightnessSlider">
+                    <property name="minimum">
+                     <number>-100</number>
+                    </property>
+                    <property name="maximum">
+                     <number>100</number>
+                    </property>
+                    <property name="value">
+                     <number>0</number>
+                    </property>
+                    <property name="orientation">
+                     <enum>Qt::Orientation::Horizontal</enum>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QSpinBox" name="brightnessSpin">
+                    <property name="minimum">
+                     <number>-100</number>
+                    </property>
+                    <property name="maximum">
+                     <number>100</number>
+                    </property>
+                    <property name="value">
+                     <number>0</number>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item row="1" column="0">
+                 <widget class="QLabel" name="contrastLabel">
+                  <property name="text">
+                   <string>Contrast:</string>
+                  </property>
+                 </widget>
+                </item>
+                <item row="1" column="1">
+                 <layout class="QHBoxLayout" name="contrastRow" stretch="1,0">
+                  <item>
+                   <widget class="QSlider" name="contrastSlider">
+                    <property name="minimum">
+                     <number>-100</number>
+                    </property>
+                    <property name="maximum">
+                     <number>100</number>
+                    </property>
+                    <property name="value">
+                     <number>0</number>
+                    </property>
+                    <property name="orientation">
+                     <enum>Qt::Orientation::Horizontal</enum>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QSpinBox" name="contrastSpin">
+                    <property name="minimum">
+                     <number>-100</number>
+                    </property>
+                    <property name="maximum">
+                     <number>100</number>
+                    </property>
+                    <property name="value">
+                     <number>0</number>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item row="2" column="0">
+                 <widget class="QLabel" name="hueLabel">
+                  <property name="text">
+                   <string>Hue:</string>
+                  </property>
+                 </widget>
+                </item>
+                <item row="2" column="1">
+                 <layout class="QHBoxLayout" name="hueRow" stretch="1,0">
+                  <item>
+                   <widget class="QSlider" name="hueSlider">
+                    <property name="minimum">
+                     <number>-180</number>
+                    </property>
+                    <property name="maximum">
+                     <number>180</number>
+                    </property>
+                    <property name="value">
+                     <number>0</number>
+                    </property>
+                    <property name="orientation">
+                     <enum>Qt::Orientation::Horizontal</enum>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QSpinBox" name="hueSpin">
+                    <property name="suffix">
+                     <string>°</string>
+                    </property>
+                    <property name="minimum">
+                     <number>-180</number>
+                    </property>
+                    <property name="maximum">
+                     <number>180</number>
+                    </property>
+                    <property name="value">
+                     <number>0</number>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item row="3" column="0" colspan="2">
+                 <widget class="QPushButton" name="resetAdjBtn">
+                  <property name="text">
+                   <string>Reset Adjustments</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QGroupBox" name="gmicGroup">
+               <property name="title">
+                <string>libgmic Microscopy Filters</string>
+               </property>
+               <layout class="QVBoxLayout" name="gmicLayout">
+                <item>
+                 <widget class="QComboBox" name="filterCombo"/>
+                </item>
+                <item>
+                 <widget class="QLabel" name="filterDescLabel">
+                  <property name="styleSheet">
+                   <string notr="true">color: gray; font-size: 11px;</string>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QWidget" name="param1Row" native="true">
+                  <layout class="QHBoxLayout" name="param1Layout" stretch="0,1,0">
+                   <property name="leftMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="topMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="rightMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="bottomMargin">
+                    <number>0</number>
+                   </property>
+                   <item>
+                    <widget class="QLabel" name="param1Label">
+                     <property name="minimumSize">
+                      <size>
+                       <width>85</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QSlider" name="param1Slider">
+                     <property name="orientation">
+                      <enum>Qt::Orientation::Horizontal</enum>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QDoubleSpinBox" name="param1Spin"/>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QWidget" name="param2Row" native="true">
+                  <layout class="QHBoxLayout" name="param2Layout" stretch="0,1,0">
+                   <property name="leftMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="topMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="rightMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="bottomMargin">
+                    <number>0</number>
+                   </property>
+                   <item>
+                    <widget class="QLabel" name="param2Label">
+                     <property name="minimumSize">
+                      <size>
+                       <width>85</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QSlider" name="param2Slider">
+                     <property name="orientation">
+                      <enum>Qt::Orientation::Horizontal</enum>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QDoubleSpinBox" name="param2Spin"/>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QWidget" name="customCmdRow" native="true">
+                  <layout class="QHBoxLayout" name="customCmdLayout" stretch="1,0">
+                   <property name="leftMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="topMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="rightMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="bottomMargin">
+                    <number>0</number>
+                   </property>
+                   <item>
+                    <widget class="QLineEdit" name="customCmdEdit">
+                     <property name="placeholderText">
+                      <string>e.g. unsharp 2,2,0 cut 0,255</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="applyCustomBtn">
+                     <property name="text">
+                      <string>Apply</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="filterStatusLabel">
+                  <property name="styleSheet">
+                   <string notr="true">font-size: 11px;</string>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <spacer name="adjustTabSpacer">
+               <property name="orientation">
+                <enum>Qt::Orientation::Vertical</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>40</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </widget>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+       <widget class="QWidget" name="hwTab">
+        <attribute name="title">
+         <string>Camera Controls</string>
+        </attribute>
+        <layout class="QVBoxLayout" name="hwTabOuterLayout">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QScrollArea" name="hwScroll">
+           <property name="frameShape">
+            <enum>QFrame::Shape::NoFrame</enum>
+           </property>
+           <property name="widgetResizable">
+            <bool>true</bool>
+           </property>
+           <widget class="QWidget" name="hwTabContents">
+            <layout class="QVBoxLayout" name="hwTabLayout">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <item>
+              <layout class="QHBoxLayout" name="lockRow" stretch="1,0">
+               <item>
+                <widget class="QPushButton" name="lockAutoBtn">
+                 <property name="text">
+                  <string>Lock All Auto Parameters</string>
+                 </property>
+                 <property name="checkable">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="resetHwBtn">
+                 <property name="text">
+                  <string>Reset Defaults</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <widget class="QLabel" name="autoSummaryLabel">
+               <property name="styleSheet">
+                <string notr="true">color: gray; font-size: 11px;</string>
+               </property>
+               <property name="text">
+                <string>No camera open.</string>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QWidget" name="hwControlsContainer" native="true">
+               <layout class="QVBoxLayout" name="hwContainerLayout">
+                <property name="leftMargin">
+                 <number>0</number>
+                </property>
+                <property name="topMargin">
+                 <number>0</number>
+                </property>
+                <property name="rightMargin">
+                 <number>0</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>0</number>
+                </property>
+                <item>
+                 <widget class="QGroupBox" name="autoControlsGroup">
+                  <property name="title">
+                   <string>Auto Controls (Lock / Manual Override)</string>
+                  </property>
+                  <layout class="QFormLayout" name="hwAutoForm"/>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QGroupBox" name="manualControlsGroup">
+                  <property name="title">
+                   <string>Manual Hardware Controls</string>
+                  </property>
+                  <layout class="QFormLayout" name="hwManualForm"/>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="hwEmptyLabel">
+                  <property name="text">
+                   <string>Open a camera to inspect hardware V4L2 controls.</string>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <spacer name="hwTabSpacer">
+               <property name="orientation">
+                <enum>Qt::Orientation::Vertical</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>40</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </widget>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <action name="actionDisconnectCamera">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Disconnect Camera</string>
+   </property>
+  </action>
+  <action name="actionSaveSnapshot">
+   <property name="text">
+    <string>&amp;Save Snapshot...</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+S</string>
+   </property>
+  </action>
+  <action name="actionExit">
+   <property name="text">
+    <string>E&amp;xit</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Q</string>
+   </property>
+  </action>
+  <action name="actionOutputFormats">
+   <property name="text">
+    <string>Output &amp;Formats &amp;&amp; Resolutions...</string>
+   </property>
+  </action>
+  <action name="actionLockAllAuto">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Lock All Auto Parameters</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+L</string>
+   </property>
+  </action>
+  <action name="actionLockExposureGain">
+   <property name="text">
+    <string>Lock &amp;Exposure &amp;&amp; Gain</string>
+   </property>
+  </action>
+  <action name="actionRefreshCameras">
+   <property name="text">
+    <string>&amp;Refresh Cameras</string>
+   </property>
+   <property name="shortcut">
+    <string>F5</string>
+   </property>
+  </action>
+  <action name="actionAddStabilizationPoint">
+   <property name="text">
+    <string>Add &amp;Stabilization Point...</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+T</string>
+   </property>
+  </action>
+  <action name="actionRemoveLastStabilizationPoint">
+   <property name="text">
+    <string>Remove &amp;Last Stabilization Point</string>
+   </property>
+  </action>
+  <action name="actionUnlockAllStabilization">
+   <property name="text">
+    <string>&amp;Unlock All Stabilization Points</string>
+   </property>
+  </action>
+  <action name="actionGrid">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Grid</string>
+   </property>
+   <property name="shortcut">
+    <string>G</string>
+   </property>
+  </action>
+  <action name="actionAutoResizeNative">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Auto-Resize to Native Resolution</string>
+   </property>
+  </action>
+  <action name="actionResizeNative">
+   <property name="text">
+    <string>Resize to &amp;Native Resolution (1:1)</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+1</string>
+   </property>
+  </action>
+  <action name="actionFullScreen">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Full Screen</string>
+   </property>
+   <property name="shortcut">
+    <string>F11</string>
+   </property>
+  </action>
+  <action name="actionShowControlsPanel">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="checked">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Show &amp;Controls Panel</string>
+   </property>
+  </action>
+  <action name="actionRestoreDefaults">
+   <property name="text">
+    <string>&amp;Restore Defaults</string>
+   </property>
+  </action>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>MicroscopeView</class>
+   <extends>QWidget</extends>
+   <header>microscopeview.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

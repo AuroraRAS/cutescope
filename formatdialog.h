@@ -7,8 +7,12 @@
 #include <QList>
 #include <cstdint>
 
-class QPushButton;
-class QTreeWidget;
+QT_BEGIN_NAMESPACE
+namespace Ui {
+class FormatDialog;
+}
+QT_END_NAMESPACE
+
 class QTreeWidgetItem;
 
 class FormatDialog : public QDialog
@@ -17,6 +21,7 @@ class FormatDialog : public QDialog
 
 public:
     explicit FormatDialog(QWidget *parent = nullptr);
+    ~FormatDialog() override;
 
     void setCameras(const QList<CameraDeviceInfo> &cameras,
                     const QString &activeDevicePath,
@@ -37,8 +42,7 @@ private slots:
     void onItemDoubleClicked(QTreeWidgetItem *item, int column);
 
 private:
-    QTreeWidget *m_tree = nullptr;
-    QPushButton *m_applyBtn = nullptr;
+    Ui::FormatDialog *ui = nullptr;
 };
 
 #endif // FORMATDIALOG_H

@@ -1,11 +1,10 @@
 #include "formatdialog.h"
+#include "./ui_formatdialog.h"
 
 #include <QDialogButtonBox>
 #include <QHeaderView>
-#include <QLabel>
 #include <QPushButton>
 #include <QTreeWidget>
-#include <QVBoxLayout>
 
 namespace {
 constexpr int kRoleDevicePath = Qt::UserRole;
@@ -18,44 +17,24 @@ constexpr int kRoleSelectable = Qt::UserRole + 5;
 
 FormatDialog::FormatDialog(QWidget *parent)
     : QDialog(parent)
+    , ui(new Ui::FormatDialog)
 {
-    setWindowTitle(QStringLiteral("Camera Output Formats & Resolutions"));
-    resize(680, 480);
+    ui->setupUi(this);
 
-    auto *layout = new QVBoxLayout(this);
+    ui->formatsTree->header()->setSectionResizeMode(0, QHeaderView::Stretch);
+    ui->formatsTree->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    ui->formatsTree->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    ui->formatsTree->header()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
 
-    auto *infoLabel = new QLabel(
-        QStringLiteral("Available V4L2 video capture formats, resolutions, and frame rates per camera. "
-                       "Double-click any resolution row to switch."),
-        this);
-    infoLabel->setWordWrap(true);
-    layout->addWidget(infoLabel);
+    connect(ui->buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    connect(ui->applyButton, &QPushButton::clicked, this, &FormatDialog::onApplyClicked);
+    connect(ui->formatsTree, &QTreeWidget::itemSelectionChanged, this, &FormatDialog::onSelectionChanged);
+    connect(ui->formatsTree, &QTreeWidget::itemDoubleClicked, this, &FormatDialog::onItemDoubleClicked);
+}
 
-    m_tree = new QTreeWidget(this);
-    m_tree->setColumnCount(4);
-    m_tree->setHeaderLabels({
-        QStringLiteral("Camera / Format"),
-        QStringLiteral("FourCC"),
-        QStringLiteral("Resolution"),
-        QStringLiteral("Frame Rates (FPS)")
-    });
-    m_tree->header()->setSectionResizeMode(0, QHeaderView::Stretch);
-    m_tree->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
-    m_tree->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
-    m_tree->header()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
-    m_tree->setAlternatingRowColors(true);
-    layout->addWidget(m_tree);
-
-    auto *buttonBox = new QDialogButtonBox(QDialogButtonBox::Close, this);
-    m_applyBtn = buttonBox->addButton(QStringLiteral("Switch to Selected Format"), QDialogButtonBox::AcceptRole);
-    m_applyBtn->setEnabled(false);
-
-    connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
-    connect(m_applyBtn, &QPushButton::clicked, this, &FormatDialog::onApplyClicked);
-    connect(m_tree, &QTreeWidget::itemSelectionChanged, this, &FormatDialog::onSelectionChanged);
-    connect(m_tree, &QTreeWidget::itemDoubleClicked, this, &FormatDialog::onItemDoubleClicked);
-
-    layout->addWidget(buttonBox);
+FormatDialog::~FormatDialog()
+{
+    delete ui;
 }
 
 void FormatDialog::setCameras(const QList<CameraDeviceInfo> &cameras,
@@ -64,11 +43,11 @@ void FormatDialog::setCameras(const QList<CameraDeviceInfo> &cameras,
                               uint32_t activeWidth,
                               uint32_t activeHeight)
 {
-    m_tree->clear();
-    m_applyBtn->setEnabled(false);
+    ui->formatsTree->clear();
+    ui->applyButton->setEnabled(false);
 
     for (const auto &cam : cameras) {
-        auto *camItem = new QTreeWidgetItem(m_tree);
+        auto *camItem = new QTreeWidgetItem(ui->formatsTree);
         camItem->setText(0, cam.displayName);
         camItem->setText(1, cam.driverName);
         camItem->setText(2, cam.busInfo);
@@ -110,7 +89,7 @@ void FormatDialog::setCameras(const QList<CameraDeviceInfo> &cameras,
 
                 if (isActive) {
                     resItem->setSelected(true);
-                    m_tree->scrollToItem(resItem);
+                    ui->formatsTree->scrollToItem(resItem);
                 }
             }
             fmtItem->setExpanded(true);
@@ -123,14 +102,14 @@ void FormatDialog::setCameras(const QList<CameraDeviceInfo> &cameras,
 
 void FormatDialog::onSelectionChanged()
 {
-    const auto items = m_tree->selectedItems();
+    const auto items = ui->formatsTree->selectedItems();
     const bool valid = !items.isEmpty() && items.first()->data(0, kRoleSelectable).toBool();
-    m_applyBtn->setEnabled(valid);
+    ui->applyButton->setEnabled(valid);
 }
 
 void FormatDialog::onApplyClicked()
 {
-    const auto items = m_tree->selectedItems();
+    const auto items = ui->formatsTree->selectedItems();
     if (items.isEmpty() || !items.first()->data(0, kRoleSelectable).toBool()) {
         return;
     }

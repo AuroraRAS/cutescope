@@ -25,6 +25,7 @@ add_library(cutescope_core STATIC
     cameramonitor.h
     formatdialog.cpp
     formatdialog.h
+    formatdialog.ui
     imageprocessor.cpp
     imageprocessor.h
     mainwindow.cpp

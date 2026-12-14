@@ -20,18 +20,10 @@ class QAction;
 class QActionGroup;
 class QCheckBox;
 class QComboBox;
-class QDial;
-class QDockWidget;
-class QDoubleSpinBox;
-class QFormLayout;
 class QLabel;
-class QLineEdit;
-class QMenu;
-class QProgressBar;
 class QPushButton;
 class QSlider;
 class QSpinBox;
-class QTabWidget;
 class QWidget;
 
 class CameraHotplugMonitor;
@@ -48,7 +40,7 @@ public:
     explicit MainWindow(QWidget *parent = nullptr, bool autoStartCamera = true);
     ~MainWindow() override;
 
-    MicroscopeView *microscopeView() const { return m_view; }
+    MicroscopeView *microscopeView() const;
     V4L2Camera *camera() const { return m_camera; }
     CameraHotplugMonitor *hotplugMonitor() const { return m_hotplug; }
     FrameProcessorWorker *frameProcessor() const { return m_processor; }
@@ -119,6 +111,7 @@ private:
     void setupUiLayout();
     void setupMenus();
     void setupControlsDock();
+    void sizeControlsDock();
     void setupStatusBar();
 
     void resetCameraStream();
@@ -141,7 +134,6 @@ private:
     void updateStatusBarText();
 
     Ui::MainWindow *ui = nullptr;
-    MicroscopeView *m_view = nullptr;
     V4L2Camera *m_camera = nullptr;
     CameraHotplugMonitor *m_hotplug = nullptr;
     FrameProcessorWorker *m_processor = nullptr;
@@ -174,69 +166,7 @@ private:
     bool m_wasMaximizedBeforeFullScreen = false;
     bool m_dockVisibleBeforeFullScreen = true;
 
-    // Dock & Tabs
-    QDockWidget *m_controlsDock = nullptr;
-    QTabWidget *m_tabWidget = nullptr;
-
-    // Tab 1: View & Camera
-    QComboBox *m_cameraCombo = nullptr;
-    QComboBox *m_formatCombo = nullptr;
-    QComboBox *m_resolutionCombo = nullptr;
-    QPushButton *m_freezeBtn = nullptr;
-
-    QSlider *m_zoomSlider = nullptr;
-    QDoubleSpinBox *m_zoomSpin = nullptr;
-
-    QDial *m_rotationDial = nullptr;
-    QDoubleSpinBox *m_rotationSpin = nullptr;
-    QCheckBox *m_flipHCheck = nullptr;
-    QCheckBox *m_flipVCheck = nullptr;
-
-    QCheckBox *m_gridCheck = nullptr;
-    QComboBox *m_gridModeCombo = nullptr;
-    QSpinBox *m_gridSpacingSpin = nullptr;
-    QCheckBox *m_gridCrosshairCheck = nullptr;
-
-    QPushButton *m_pickStabBtn = nullptr;
-    QPushButton *m_removeStabPointBtn = nullptr;
-    QPushButton *m_unlockStabBtn = nullptr;
-    QCheckBox *m_showStabMarkerCheck = nullptr;
-    QCheckBox *m_stabRotationCheck = nullptr;
-    QLabel *m_stabStatusLabel = nullptr;
-
-    // Tab 2: Adjust & Filters
-    QLabel *m_darkExpGainLabel = nullptr;
-    QPushButton *m_lockExpGainBtn = nullptr;
-    QSpinBox *m_darkFrameCountSpin = nullptr;
-    QPushButton *m_captureDarkBtn = nullptr;
-    QPushButton *m_cancelDarkBtn = nullptr;
-    QPushButton *m_clearDarkBtn = nullptr;
-    QProgressBar *m_darkProgressBar = nullptr;
-    QCheckBox *m_enableDarkCheck = nullptr;
-    QLabel *m_darkStatusLabel = nullptr;
-
-    QSlider *m_brightnessSlider = nullptr;
-    QSpinBox *m_brightnessSpin = nullptr;
-    QSlider *m_contrastSlider = nullptr;
-    QSpinBox *m_contrastSpin = nullptr;
-    QSlider *m_hueSlider = nullptr;
-    QSpinBox *m_hueSpin = nullptr;
-
-    QComboBox *m_filterCombo = nullptr;
-    QLabel *m_filterDescLabel = nullptr;
-    QWidget *m_param1Row = nullptr;
-    QLabel *m_param1Label = nullptr;
-    QSlider *m_param1Slider = nullptr;
-    QDoubleSpinBox *m_param1Spin = nullptr;
-    QWidget *m_param2Row = nullptr;
-    QLabel *m_param2Label = nullptr;
-    QSlider *m_param2Slider = nullptr;
-    QDoubleSpinBox *m_param2Spin = nullptr;
-    QWidget *m_customCmdRow = nullptr;
-    QLineEdit *m_customCmdEdit = nullptr;
-    QLabel *m_filterStatusLabel = nullptr;
-
-    // Tab 3: Hardware Controls
+    // Hardware Controls
     struct HardwareControlBinding
     {
         uint32_t id = 0;
@@ -250,28 +180,10 @@ private:
         QPushButton *button = nullptr;
     };
 
-    QPushButton *m_lockAutoBtn = nullptr;
-    QPushButton *m_resetHwBtn = nullptr;
-    QLabel *m_autoSummaryLabel = nullptr;
-    QWidget *m_hwControlsContainer = nullptr;
-    QFormLayout *m_hwAutoForm = nullptr;
-    QFormLayout *m_hwManualForm = nullptr;
-    QLabel *m_hwEmptyLabel = nullptr;
     QList<HardwareControlBinding> m_hwBindings;
 
-    // Menus & Actions
-    QMenu *m_openCameraMenu = nullptr;
+    // Dynamic Menu State
     QActionGroup *m_cameraMenuGroup = nullptr;
-    QAction *m_disconnectAction = nullptr;
-    QAction *m_lockAutoAction = nullptr;
-    QAction *m_lockExpGainAction = nullptr;
-    QAction *m_pickStabAction = nullptr;
-    QAction *m_removeStabPointAction = nullptr;
-    QAction *m_unlockStabAction = nullptr;
-    QAction *m_gridAction = nullptr;
-    QAction *m_autoResizeAction = nullptr;
-    QAction *m_fullScreenAction = nullptr;
-    QAction *m_showPanelAction = nullptr;
     QMap<QString, QAction *> m_filterMenuActions;
 
     // Status Bar

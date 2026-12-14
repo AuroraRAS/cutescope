@@ -103,5 +103,5 @@ CuteScope uses a 3-thread asynchronous pipeline (`V4L2Camera` capture thread →
 - `cameramonitor.h` / `cameramonitor.cpp` — V4L2 capability probing and `libudev` hot-plug monitoring
 - `camerainfo.h` — Device, format, resolution, V4L2 control, and exposure/gain calibration metadata structures
 - `imageprocessor.h` / `imageprocessor.cpp` — Dark-frame averager/subtractor (`DarkFrameCorrector`), sub-pixel feature tracker (`FeatureStabilizer`), persistent `libgmic` engine, microscopy filter catalog, software brightness/contrast/hue processing, and async worker thread
-- `formatdialog.h` / `formatdialog.cpp` — Multi-camera output formats, resolutions, and frame rate dialog
+- `formatdialog.h` / `formatdialog.cpp` / `formatdialog.ui` — Multi-camera output formats, resolutions, and frame rate dialog
 - `tests/test_cutescope.cpp` — Unit and live-camera integration tests

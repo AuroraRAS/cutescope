@@ -10,6 +10,8 @@
 
 #include <QCheckBox>
 #include <QColor>
+#include <QDial>
+#include <QToolButton>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
@@ -17,6 +19,9 @@
 #include <QPainter>
 #include <QPointer>
 #include <QPushButton>
+#include <QScrollArea>
+#include <QScrollBar>
+#include <QTabWidget>
 #include <QSignalSpy>
 #include <QSlider>
 #include <QSpinBox>
@@ -252,6 +257,7 @@ class TestCuteScope : public QObject
     Q_OBJECT
 
 private slots:
+    void testStartupTabWidths();
     void testRawFrameLayout();
     void testExposureGainReadback();
     void testWorkerReset();
@@ -578,6 +584,31 @@ void TestCuteScope::testCrosshairRendering()
             }
         }
         QVERIFY(yellowCount >= 5);
+    }
+}
+
+void TestCuteScope::testStartupTabWidths()
+{
+    MainWindow win(nullptr, false);
+    win.resize(win.width(), 480);
+    win.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&win));
+
+    auto *tabs = win.findChild<QTabWidget *>("tabWidget");
+    QVERIFY(tabs);
+    QCOMPARE(tabs->currentIndex(), 0);
+    auto *dial = tabs->findChild<QDial *>("rotationDial");
+    QVERIFY(dial);
+    QVERIFY(dial->maximumWidth() > 84);
+    auto *rotationGroup = tabs->findChild<QWidget *>("rotGroup");
+    QVERIFY(rotationGroup);
+    QCOMPARE(rotationGroup->findChildren<QToolButton *>().size(), 4);
+    for (int i = 0; i < tabs->count(); ++i) {
+        tabs->setCurrentIndex(i);
+        auto *scroll = tabs->currentWidget()->findChild<QScrollArea *>();
+        QVERIFY(scroll);
+        QTRY_VERIFY(scroll->viewport()->width() >= scroll->widget()->sizeHint().width());
+        QCOMPARE(scroll->horizontalScrollBar()->maximum(), 0);
     }
 }
 
